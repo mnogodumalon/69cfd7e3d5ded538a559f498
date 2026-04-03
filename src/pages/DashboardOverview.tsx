@@ -5,7 +5,7 @@ import type { DataUnion } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { LivingAppsService, createRecordUrl, extractRecordId } from '@/services/livingAppsService';
 import { formatCurrency } from '@/lib/formatters';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -60,6 +60,13 @@ export default function DashboardOverview() {
   const [deleteTarget, setDeleteTarget] = useState<{ type: 'union' | 'mitglied' | 'anfrage'; id: string } | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'mitglieder' | 'anfragen'>('mitglieder');
+
+  // Erste Union automatisch vorauswählen
+  useEffect(() => {
+    if (!selectedUnionId && dataUnion.length > 0) {
+      setSelectedUnionId(dataUnion[0].record_id);
+    }
+  }, [dataUnion, selectedUnionId]);
 
   const filteredUnions = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -154,7 +161,7 @@ export default function DashboardOverview() {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-start">
 
         {/* LEFT: DataUnion Liste */}
-        <div className="lg:col-span-2 rounded-2xl border border-border bg-card overflow-hidden">
+        <div className={`${selectedUnion ? 'lg:col-span-2' : 'lg:col-span-5'} rounded-2xl border border-border bg-card overflow-hidden`}>
           <div className="px-4 pt-4 pb-3 border-b border-border">
             <div className="flex items-center justify-between mb-3">
               <h2 className="font-semibold text-sm text-foreground">Data Unions</h2>
@@ -242,14 +249,8 @@ export default function DashboardOverview() {
         </div>
 
         {/* RIGHT: Detail Panel */}
-        <div className="lg:col-span-3 rounded-2xl border border-border bg-card overflow-hidden">
-          {!selectedUnion ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">
-              <IconNetwork size={40} stroke={1.5} />
-              <p className="text-sm font-medium">Union auswählen</p>
-              <p className="text-xs text-center max-w-xs">Klicke links auf eine Data Union, um Mitglieder und Anfragen zu sehen.</p>
-            </div>
-          ) : (
+        {selectedUnion && <div className="lg:col-span-3 rounded-2xl border border-border bg-card overflow-hidden">
+          {true && (
             <div>
               {/* Union Header */}
               <div className="px-5 pt-5 pb-4 border-b border-border">
@@ -427,7 +428,7 @@ export default function DashboardOverview() {
               </div>
             </div>
           )}
-        </div>
+        </div>}
       </div>
 
       {/* Datenprofile Übersicht */}
